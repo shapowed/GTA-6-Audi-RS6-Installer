@@ -1,6 +1,6 @@
 # Puts the Audi RS6-R ABT into the VODKA folder as a car of its own; the V-STR stays. Game files are only read, never changed.
-# HarvinoiiD's car is not in this download: you get it from its own page, and this makes the GTA VI car out of it on your PC.
-param([string]$Vodka,[string]$Game,[string]$Car,[switch]$Remove,[switch]$Quiet,[string]$CarloaderZip,[switch]$GetCarloader,[switch]$Test)
+# Original car by HarvinoiiD, shared with their permission.
+param([string]$Vodka,[string]$Game,[switch]$Remove,[switch]$Quiet,[string]$CarloaderZip,[switch]$GetCarloader,[switch]$Test)
 $ErrorActionPreference='Stop'
 $here=$PSScriptRoot; $root=Split-Path $here; $files=Join-Path $root 'files'
 $pack=Get-Content (Join-Path $here 'car.json') -Raw | ConvertFrom-Json
@@ -9,7 +9,6 @@ trap {Write-Host ''; Write-Host "STOPPED: $_" -ForegroundColor Red; exit 1}
 function Get-Sha($p){if(Test-Path -LiteralPath $p -PathType Leaf){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower()}else{''}}
 function Get-BytesSha([byte[]]$b){$s=[Security.Cryptography.SHA256]::Create(); ([BitConverter]::ToString($s.ComputeHash($b)) -replace '-','').ToLower()}
 function Select-Folder($t){if($Quiet){return ''}; Add-Type -AssemblyName System.Windows.Forms; $d=New-Object Windows.Forms.FolderBrowserDialog; $d.Description=$t; if($d.ShowDialog() -eq 'OK'){$d.SelectedPath}else{''}}
-if(-not [Environment]::Is64BitProcess){Stop-Here 'This needs the normal 64-bit PowerShell. Start it with INSTALL.cmd.'}
 
 # 1. the VODKA folder
 if(-not $Vodka){
@@ -75,7 +74,7 @@ if($Remove){
 # 2. what has to be there
 if(-not (Test-Path (Join-Path $Vodka 'vise_core.dll'))){Stop-Here 'VISE is not installed in that folder. Get it from https://github.com/letilav0/VISE and run this again.'}
 $rims='rim_highend_029.zdr','rim_highend_029_hi.zdr','rim_highend_029_mid.zdr'
-$mine=@($pack.files | ForEach-Object {$_.file})+@($pack.parts | ForEach-Object {$_.file})+@('','_hi','_mid' | ForEach-Object {"mods/carloader/new/rs6r/rs6r$_.zft"})+@($rims | ForEach-Object {"mods/stream/rs6_rims/$_"})
+$mine=@($pack.files | ForEach-Object {$_.file})+@($pack.parts | ForEach-Object {$_.file})
 if(Test-Path $new){
   $foreign=@(if(Test-Path $list){Get-ChildItem $new -Recurse -File | Where-Object {$mine -notcontains $_.FullName.Substring($Vodka.Length+1).Replace('\','/')}}else{Get-ChildItem $new -Force})
   if($foreign){Stop-Here ("You already have other cars added with Carloader / Czft (my separate BMWs count too). This beta cannot share the game's car list with them yet, so nothing was changed. Found:`n  "+(($foreign | ForEach-Object {$_.FullName}) -join "`n  "))}
@@ -83,22 +82,7 @@ if(Test-Path $new){
 $clash=@(Get-ChildItem (Join-Path $Vodka 'mods\stream') -Recurse -File -ErrorAction SilentlyContinue | Where-Object {$rims -contains $_.Name -and $mine -notcontains $_.FullName.Substring($Vodka.Length+1).Replace('\','/')})
 if($clash){Stop-Here ("Another mod already changes the same wheel. Take it out first:`n  "+(($clash | ForEach-Object {$_.FullName}) -join "`n  "))}
 
-# 3. HarvinoiiD's car: next to INSTALL.cmd, in Downloads, or chosen by hand
-if(-not $Car){
-  $dl=''; try{$dl=(New-Object -ComObject Shell.Application).Namespace('shell:Downloads').Self.Path}catch{}
-  $look=@($root,$dl | Where-Object {$_ -and (Test-Path -LiteralPath $_)})
-  $Car=$look | ForEach-Object {Get-ChildItem -LiteralPath $_ -File -ErrorAction SilentlyContinue} | Where-Object {$_.Name -eq 'dlc.rpf' -or ($_.Name -match 'rs6-?r.*abt|rs6.*c8.*abt' -and $_.Extension -in '.rar','.zip','.7z')} | Select-Object -First 1 -ExpandProperty FullName
-  if(-not $Car){$Car=$look | ForEach-Object {Get-ChildItem -LiteralPath $_ -Directory -ErrorAction SilentlyContinue} | Where-Object {$_.Name -match 'rs6'} | ForEach-Object {Get-ChildItem -LiteralPath $_.FullName -Recurse -Filter dlc.rpf -ErrorAction SilentlyContinue} | Select-Object -First 1 -ExpandProperty FullName}
-  if(-not $Car -and -not $Quiet){
-    Write-Host ''; Write-Host "HarvinoiiD's Audi RS6-R ABT (version $($pack.source.version), for GTA V) was not found next to INSTALL.cmd or in Downloads."
-    Write-Host "Get it from: $($pack.source.page)"; Write-Host 'If you have it already, choose the downloaded file now.'
-    Add-Type -AssemblyName System.Windows.Forms; $d=New-Object Windows.Forms.OpenFileDialog; $d.Title="HarvinoiiD's download"; $d.Filter='The download or dlc.rpf|*.rar;*.zip;*.7z;*.rpf|All files|*.*'; if($d.ShowDialog() -eq 'OK'){$Car=$d.FileName}
-  }
-}
-if(-not $Car -or -not (Test-Path -LiteralPath $Car)){Stop-Here "HarvinoiiD's car is needed. Download version $($pack.source.version) from $($pack.source.page), put it next to INSTALL.cmd and run this again."}
-$Car=(Resolve-Path -LiteralPath $Car).Path; Write-Host "HarvinoiiD's car: $Car"
-
-# 4. the game folder (only read)
+# 3. the game folder (only read)
 $isGame={param($p) $p -and (Test-Path (Join-Path $p 'packs.rpf')) -and (Test-Path (Join-Path $p 'levels.rpf'))}
 if($Game -and -not (& $isGame $Game)){$Game=Join-Path $Game 'game'}
 if(-not $Game){
@@ -116,7 +100,7 @@ try{
     $p=Join-Path $files $x.file; if((Get-Sha $p) -ne $x.sha){Stop-Here "A file of this download is missing or damaged: $($x.file). Download it again."}
     $todo+=[pscustomobject]@{file=$x.file;from=$p;sha=$x.sha}
   }
-  # 5. Carloader by Lqpv is not part of this download (its licence does not allow that): it comes from its own page
+  # 4. Carloader by Lqpv is not part of this download (its licence does not allow that): it comes from its own page
   $l=$pack.loader; $have=Get-Sha (Join-Path $Vodka $l.file)
   if($have -and $have -ne $l.sha){Stop-Here "You have another version of Carloader than this mod was made for. It needs the one from Czft v1.7.0: $($l.page)"}
   if(-not $have){
@@ -137,38 +121,19 @@ try{
   $m=Join-Path $Vodka 'mods\carloader\menu.txt'; $q=Join-Path $tmp 'menu.txt'; [IO.File]::WriteAllText($q,"off`n")
   if(-not (Test-Path $m) -or (Get-Sha $m) -eq (Get-Sha $q)){$todo+=[pscustomobject]@{file='mods/carloader/menu.txt';from=$q;sha=(Get-Sha $q)}}
 
-  # 6. the lists: the game's own, with the RS6 added
+  # 5. the lists: the game's own, with the RS6 added
   Write-Host 'Reading your game files...'
   if(-not ('CarParts' -as [type])){Add-Type -TypeDefinition 'using System;using System.IO;using System.IO.Compression;public static class CarParts{public static byte[] Build(byte[] s,byte[] b){if(b.Length<6||b[0]!=67||b[1]!=80||b[2]!=68||b[3]!=49)throw new Exception("damaged part");var m=new MemoryStream();using(var z=new DeflateStream(new MemoryStream(b,6,b.Length-6),CompressionMode.Decompress))z.CopyTo(m);var r=m.ToArray();int n=BitConverter.ToInt32(r,0),k=BitConverter.ToInt32(r,4);var o=new byte[n];for(int i=0;i<k;i++)Buffer.BlockCopy(s,BitConverter.ToInt32(r,12+12*i),o,BitConverter.ToInt32(r,8+12*i),BitConverter.ToInt32(r,16+12*i));int q=8+12*k;for(int i=0;i<n;i++)o[i]=(byte)(o[i]+r[q+i]);return o;}}'}
   function Get-Piece($x){
     $s=Read-Game $x.archive $x.parts; if(-not (Get-BytesSha $s).StartsWith($x.old)){Stop-Here "Your game is another version than this mod was made for ($($pack.gameVersion)). Nothing was changed."}
-    if(-not $x.patch){return ,$s}
     $q=Join-Path $here "parts\$($x.patch)"; if(-not (Test-Path -LiteralPath $q)){Stop-Here "A file of this download is missing: $($x.patch). Download it again."}
     $d=[CarParts]::Build($s,[IO.File]::ReadAllBytes($q)); if((Get-BytesSha $d) -ne $x.sha){Stop-Here "A file of this download is damaged: $($x.patch). Download it again."}
     ,$d
   }
   function Add-Todo($file,[byte[]]$d){$p=Join-Path $tmp ([IO.Path]::GetRandomFileName()); [IO.File]::WriteAllBytes($p,$d); [pscustomobject]@{file=$file;from=$p;sha=(Get-BytesSha $d)}}
   foreach($x in $pack.parts){$todo+=Add-Todo $x.file (Get-Piece $x)}
-  $in=New-Object 'Collections.Generic.Dictionary[string,byte[]]'; foreach($x in $pack.game){$in[$x.key]=[byte[]](Get-Piece $x)}
 
-  # 7. the car itself, made here from HarvinoiiD's file with the C# compiler that is part of Windows
-  Write-Host "Making the GTA VI car out of HarvinoiiD's car, this takes up to a minute..."
-  $src=$Car
-  if([IO.Path]::GetExtension($Car) -match '^\.(rar|zip|7z)$'){
-    $src=Join-Path $tmp 'car'; New-Item -ItemType Directory $src | Out-Null; $tar=Join-Path $env:SystemRoot 'System32\tar.exe'
-    if(Test-Path $tar){$ErrorActionPreference='Continue'; & $tar -xf $Car -C $src 2>&1 | Out-Null; $ErrorActionPreference='Stop'}
-    if(-not (Get-ChildItem $src -Recurse -Filter dlc.rpf)){Stop-Here "Windows could not unpack $(Split-Path $Car -Leaf). Unpack it yourself (7-Zip or WinRAR), put its dlc.rpf next to INSTALL.cmd and run this again. Nothing was changed."}
-  }
-  $c=New-Object CodeDom.Compiler.CompilerParameters; $c.CompilerOptions='/optimize /platform:x64'; $c.GenerateInMemory=$true; $c.WarningLevel=0
-  'System.dll','System.Core.dll','System.Drawing.dll','System.Web.Extensions.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll' | ForEach-Object {[void]$c.ReferencedAssemblies.Add($_)}
-  Add-Type -Path (Get-ChildItem (Join-Path $here 'converter') -Filter *.cs).FullName -CompilerParameters $c
-  $sha=New-Object 'Collections.Generic.Dictionary[string,string]'; $pack.source.sha.PSObject.Properties | ForEach-Object {$sha[$_.Name]=$_.Value}
-  $log=Join-Path ([IO.Path]::GetTempPath()) "rs6-install-log-$PID.txt"
-  try{$made=[LckCarMaker.Rs6]::Make($src,$in,[int[]]$pack.rimVirt,$sha,$log)}
-  catch{$e=$_.Exception; while($e.InnerException){$e=$e.InnerException}; Stop-Here "$($e.Message). Nothing was changed. (Details: $log)"}
-  foreach($k in $made.Keys){$todo+=Add-Todo $(if($k -like 'rim*'){"mods/stream/rs6_rims/rim_highend_029$($k.Substring(3)).zdr"}else{"mods/carloader/new/rs6r/rs6r$k.zft"}) $made[$k]}
-
-  # 8. copy, keeping whatever was there
+  # 6. copy, keeping whatever was there
   $first=-not (Test-Path $list); $done=@()
   foreach($x in $todo){
     $t=Join-Path $Vodka $x.file; $was=Get-Sha $t

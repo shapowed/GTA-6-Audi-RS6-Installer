@@ -1,9 +1,7 @@
 # Credits
-- **"2021 Audi RS6-R ABT" 5.0.0.1 by HarvinoiiD**: https://www.gta5-mods.com/vehicles/2021-audi-rs6-r-abt. Edit and conversion to GTA V by HarvinoiiD; their page names Natural Motion for the base model. **Not included.** The installer uses the copy you download yourself. HarvinoiiD did not make or endorse this installer.
-- **LCK Car Maker 0.2**, GPL-3.0: most of `installer/converter` is its code. Changed in December 2026 by shapowed with Claude:
-  - `Build.cs`, `Scene.cs`: lamps, joints, glass and materials for this kind of car
-  - `Tidy.cs`, `Skin.cs`, `Room.cs`, `Wheel.cs`, `Rs6.cs`: new
-  - its window and its other car sources are left out
+- **"2021 Audi RS6-R ABT" 5.0.0.1 by HarvinoiiD**, shared with their permission: https://www.gta5-mods.com/vehicles/2021-audi-rs6-r-abt. Edit and conversion to GTA V by HarvinoiiD; their page names Natural Motion for the base model.
+  Changes: converted from GTA V to GTA VI on the V-STR's skeleton; lights, glass, plate and wheel fit reworked; sensor cover on the windshield removed; Audi wheel caps.
+- **LCK Car Maker 0.2**, GPL-3.0: the car was converted with a changed version of it. The changed source is in this repository's [v0.1.0-beta](https://github.com/shapowed/GTA-6-Audi-RS6-Installer/tree/v0.1.0-beta/installer/converter).
 - **Vehicle Forge** by zexrox, GPL-3.0 ([LICENSE](LICENSE)): Car Maker's converter follows it.
 - **OpenRage**, MIT ([licence](licenses/OpenRage-MIT.txt)): the way triangles are grouped.
 - **s21build** by Parricidium and **vicerpf-core** by Ethan Aldrich, both MIT: Car Maker's authors learned file formats from them. Not included.
