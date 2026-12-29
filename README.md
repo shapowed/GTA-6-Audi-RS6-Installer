@@ -4,12 +4,17 @@ Adds the Audi RS6-R ABT as a **new car**. The V-STR it is built on stays in the 
 
 **Original car by [HarvinoiiD](https://www.gta5-mods.com/vehicles/2021-audi-rs6-r-abt)**, shared with their permission.
 
-**This is a beta. Make a copy of your save first.** The installer was tested outside the game. The same car runs in my own game.
+**This is a beta. Make a copy of your save first.** The installer and the car were tried in the game with VODKA Continued and VISE 1.2.1.
+
+## New in 0.2.1
+- **The installer works on an unmodified game now.** 0.2.0 stopped with "Your game is another version" unless a certain other car mod had been installed before. Sorry about that!
+
+If 0.2.0 worked for you, you don't need this update.
 
 ## What you need
 - Your own copy of GTA VI, version 1.0.2.1, story mode
 - [VODKA Continued](https://git.gtahub.st/ClemEsBot1/vodka-continued) (regular VODKA is not tested)
-- [VISE](https://github.com/letilav0/VISE) 1.0.1, installed in the VODKA Continued folder
+- [VISE](https://github.com/letilav0/VISE) 1.0.1 or newer, installed in the VODKA Continued folder. Not for Darner yet
 - **Carloader by Lqpv**, part of [Czft v1.7.0](https://github.com/Lqpv/Czft/releases/tag/v1.7.0). It is not in this download. The installer asks you, then gets it from Lqpv's own page.
 - [Kerosene](https://github.com/ACDevkit/Kerosene), if you want to spawn the car from a menu
 

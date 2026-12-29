@@ -125,9 +125,10 @@ try{
   Write-Host 'Reading your game files...'
   if(-not ('CarParts' -as [type])){Add-Type -TypeDefinition 'using System;using System.IO;using System.IO.Compression;public static class CarParts{public static byte[] Build(byte[] s,byte[] b){if(b.Length<6||b[0]!=67||b[1]!=80||b[2]!=68||b[3]!=49)throw new Exception("damaged part");var m=new MemoryStream();using(var z=new DeflateStream(new MemoryStream(b,6,b.Length-6),CompressionMode.Decompress))z.CopyTo(m);var r=m.ToArray();int n=BitConverter.ToInt32(r,0),k=BitConverter.ToInt32(r,4);var o=new byte[n];for(int i=0;i<k;i++)Buffer.BlockCopy(s,BitConverter.ToInt32(r,12+12*i),o,BitConverter.ToInt32(r,8+12*i),BitConverter.ToInt32(r,16+12*i));int q=8+12*k;for(int i=0;i<n;i++)o[i]=(byte)(o[i]+r[q+i]);return o;}}'}
   function Get-Piece($x){
-    $s=Read-Game $x.archive $x.parts; if(-not (Get-BytesSha $s).StartsWith($x.old)){Stop-Here "Your game is another version than this mod was made for ($($pack.gameVersion)). Nothing was changed."}
+    $s=Read-Game $x.archive $x.parts; $h=Get-BytesSha $s; $v=@($x)+@($x.also) | Where-Object {$_ -and $h.StartsWith($_.old)} | Select-Object -First 1   # a table can have two known versions: the game's own and one changed by another car mod
+    if(-not $v){Stop-Here "The game's own file for $(Split-Path $x.file -Leaf) is not the one this mod knows (game version $($pack.gameVersion)). Either your game has another version, or another mod changed the game files. Nothing was changed."}
     $q=Join-Path $here "parts\$($x.patch)"; if(-not (Test-Path -LiteralPath $q)){Stop-Here "A file of this download is missing: $($x.patch). Download it again."}
-    $d=[CarParts]::Build($s,[IO.File]::ReadAllBytes($q)); if((Get-BytesSha $d) -ne $x.sha){Stop-Here "A file of this download is damaged: $($x.patch). Download it again."}
+    $d=[CarParts]::Build($s,[IO.File]::ReadAllBytes($q)); if((Get-BytesSha $d) -ne $v.sha){Stop-Here "A file of this download is damaged: $($x.patch). Download it again."}
     ,$d
   }
   function Add-Todo($file,[byte[]]$d){$p=Join-Path $tmp ([IO.Path]::GetRandomFileName()); [IO.File]::WriteAllBytes($p,$d); [pscustomobject]@{file=$file;from=$p;sha=(Get-BytesSha $d)}}
